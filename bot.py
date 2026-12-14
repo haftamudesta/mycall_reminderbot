@@ -156,9 +156,20 @@ def run_bot() -> None:
             welcome,
         )
     )
-    print("Bot running. Press Ctrl+C to stop.")
-    app.run_polling()
 
-
+    render_url = os.environ.get("RENDER_EXTERNAL_URL")
+    if render_url:
+        port = int(os.environ.get("PORT", "10000"))
+        webhook_path = TOKEN  # secret path so only Telegram hits the endpoint
+        print(f"Starting webhook on port {port}...")
+        app.run_webhook(
+            listen="0.0.0.0",
+            port=port,
+            url_path=webhook_path,
+            webhook_url=f"{render_url}/{webhook_path}",
+        )
+    else:
+        print("Bot running locally via polling. Press Ctrl+C to stop.")
+        app.run_polling()
 if __name__ == "__main__":
     run_bot()
